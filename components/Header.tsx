@@ -1,3 +1,4 @@
+import type React from 'react';
 interface HeaderProps {
   name: string;
   bio: string;
@@ -8,7 +9,7 @@ interface HeaderProps {
 export default function Header({ name, bio, email, onAiModeToggle }: HeaderProps) {
   // Process bio text to convert HTML links to styled React elements
   const processBio = (paragraph: string) => {
-    const parts: (string | JSX.Element)[] = [];
+    const parts: (string | React.JSX.Element)[] = [];
     
     // Split by bold markers (including bold links) and regular links
     const regex = /(\*\*<a href="[^"]*">.*?<\/a>\*\*)|(\*\*.*?\*\*)|(<a href="[^"]*">.*?<\/a>)/g;

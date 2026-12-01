@@ -1,4 +1,5 @@
-import { google } from '@ai-sdk/google';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { streamText } from 'ai';
 import { getPortfolioData } from '@/lib/get-data';
 
@@ -7,11 +8,26 @@ import { getPortfolioData } from '@/lib/get-data';
 // export const runtime = 'edge';
 
 /**
+ * Reads the Gemini key from the Cloudflare env (.dev.vars locally, Worker secret in
+ * production) first, then falls back to process.env.
+ */
+async function getGoogleApiKey(): Promise<string | undefined> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    const key = (env as Record<string, unknown>).GOOGLE_GENERATIVE_AI_API_KEY;
+    if (typeof key === 'string' && key) return key;
+  } catch {
+    // No Cloudflare context available (e.g. plain `next start`)
+  }
+  return process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+}
+
+/**
  * Generates the portfolio context string from the data file
  */
 async function generatePortfolioContext(): Promise<string> {
   const data = await getPortfolioData();
-  const { metadata, caseStudies, experiences } = data;
+  const { metadata, caseStudies, experiences, shippedProjects } = data;
 
   // Clean bio text (remove HTML/markdown)
   const cleanBio = metadata.bio
@@ -36,6 +52,14 @@ async function generatePortfolioContext(): Promise<string> {
     return `- ${project.title}: ${project.summary}\n  Link: ${link}`;
   }).join('\n');
 
+  // Format shipped projects
+  const shippedProjectsText = shippedProjects && shippedProjects.length > 0
+    ? shippedProjects.map((project) => {
+        const status = project.comingSoon ? 'Coming soon' : 'Live';
+        return `- ${project.title}: ${project.summary}\n  Status: ${status}`;
+      }).join('\n')
+    : '';
+
   // Format experiences with dates
   const experiencesText = experiences && experiences.length > 0
     ? experiences.map((exp) => {
@@ -56,13 +80,18 @@ Bio: ${cleanBio}
 Projects:
 ${projectsText}
 
+Shipped Projects:
+${shippedProjectsText || 'No shipped projects available.'}
+
 Work Experience:
 ${experiencesText || 'No detailed work history available.'}`;
 }
 
 export async function POST(req: Request) {
   try {
-    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    const apiKey = await getGoogleApiKey();
+
+    if (!apiKey) {
       return new Response(
         JSON.stringify({ error: 'API key not configured' }),
         { 
@@ -88,7 +117,7 @@ export async function POST(req: Request) {
     const portfolioContext = await generatePortfolioContext();
 
     const result = streamText({
-      model: google('gemini-2.5-flash'),
+      model: createGoogleGenerativeAI({ apiKey })('gemini-2.5-flash'),
       system: `You are Amana's AI assistant. Use the following context to answer questions about his work:
 
 ${portfolioContext}

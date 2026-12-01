@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { getCaseStudyBySlug } from '@/lib/get-data';
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 interface ContentSection {
@@ -34,7 +34,8 @@ function parseContentSections(content: string): ContentSection[] {
 }
 
 export default async function CaseStudyPage({ params }: PageProps) {
-  const result = await getCaseStudyBySlug(params.slug);
+  const { slug } = await params;
+  const result = await getCaseStudyBySlug(slug);
 
   if (!result) {
     notFound();
@@ -88,34 +89,39 @@ export default async function CaseStudyPage({ params }: PageProps) {
               {caseStudy.summary}
             </p>
             <div className="text-sm text-gray-400 font-light leading-relaxed">
-              {parseContentSections(caseStudy.content).map((section, index) => {
-                const sectionDelay = ['animate-delay-300', 'animate-delay-400', 'animate-delay-500'][
-                  Math.min(index, 2)
-                ];
+              {(() => {
+                const sections = parseContentSections(caseStudy.content);
 
-                return (
-                <div key={index} className={`mb-20 animate-fade-in-up ${sectionDelay}`}>
-                  {section.heading && (
-                    <h3
-                      className="text-sm font-light text-zinc-400 mb-3 uppercase tracking-wider"
-                      style={{ fontFamily: 'monospace' }}
-                    >
-                      {section.heading}
-                    </h3>
-                  )}
-                  {section.paragraphs.map((paragraph, pIndex) => (
-                    <p key={pIndex} className="mb-4 whitespace-pre-line">
-                      {paragraph}
-                    </p>
-                  ))}
-                  {section.heading && (
-                    <div className="aspect-[6/5] rounded-[0.65rem] border-2 border-dashed border-zinc-800 flex items-center justify-center text-zinc-500 text-sm">
-                      Screenshot or clip goes here
-                    </div>
-                  )}
-                </div>
-                );
-              })}
+                return sections.map((section, index) => {
+                  const sectionDelay = ['animate-delay-300', 'animate-delay-400', 'animate-delay-500'][
+                    Math.min(index, 2)
+                  ];
+                  const isLastSection = index === sections.length - 1;
+
+                  return (
+                  <div key={index} className={`mb-20 animate-fade-in-up ${sectionDelay}`}>
+                    {section.heading && (
+                      <h3
+                        className="text-sm font-semibold text-zinc-200 mb-3 uppercase tracking-wider"
+                        style={{ fontFamily: 'monospace' }}
+                      >
+                        {section.heading}
+                      </h3>
+                    )}
+                    {section.paragraphs.map((paragraph, pIndex) => (
+                      <p key={pIndex} className="mb-4 whitespace-pre-line">
+                        {paragraph}
+                      </p>
+                    ))}
+                    {section.heading && !isLastSection && (
+                      <div className="aspect-[6/4] rounded-[0.65rem] border-2 border-dashed border-zinc-800 flex items-center justify-center text-zinc-500 text-sm">
+                        Screenshot or clip goes here
+                      </div>
+                    )}
+                  </div>
+                  );
+                });
+              })()}
             </div>
           </div>
         </article>

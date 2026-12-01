@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Amana Braimah | Product Designer & AI Developer",
+  title: "Amana Braimah",
   description: "A Product Designer crafting intentional digital experiences. Specialized in bridging the gap between design systems and AI-powered development.",
   icons: {
     icon: [
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     apple: "/favicon.png",
   },
   openGraph: {
-    title: "Amana Braimah | Product Designer & AI Developer",
+    title: "Amana Braimah",
     description: "A Product Designer crafting intentional digital experiences. Specialized in bridging the gap between design systems and AI-powered development.",
     images: [
       {
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Amana Braimah | Product Designer & AI Developer",
+    title: "Amana Braimah",
     description: "A Product Designer crafting intentional digital experiences. Specialized in bridging the gap between design systems and AI-powered development.",
     images: ["/opengraph-image.png"],
   },
@@ -44,6 +45,15 @@ export default function RootLayout({
         <div className="relative z-10 min-h-screen">
           {children}
         </div>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-L8KPJRCQ3K" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-L8KPJRCQ3K');
+          `}
+        </Script>
       </body>
     </html>
   );

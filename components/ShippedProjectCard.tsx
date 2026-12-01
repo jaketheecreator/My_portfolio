@@ -17,7 +17,7 @@ export default function ShippedProjectCard({
   title,
   summary,
   coverImage,
-  link,
+  slug,
   comingSoon,
 }: ShippedProjectCardProps) {
   const cardContent = (
@@ -51,15 +51,13 @@ export default function ShippedProjectCard({
     </article>
   );
 
-  if (comingSoon || !link) {
+  if (comingSoon) {
     return cardContent;
   }
 
   return (
     <Link
-      href={link}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={`/work/${slug}`}
       prefetch={true}
       className="block cursor-pointer no-underline group"
     >
