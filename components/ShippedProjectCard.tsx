@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+// import Link from 'next/link'; // Re-enable with the /work/{slug} branch below.
 import { Lock } from 'lucide-react';
 
 interface ShippedProjectCardProps {
@@ -18,7 +18,9 @@ export default function ShippedProjectCard({
   summary,
   coverImage,
   slug,
+  link,
   comingSoon,
+  content,
 }: ShippedProjectCardProps) {
   const cardContent = (
     <article className={`w-full ${comingSoon ? 'opacity-60' : ''}`}>
@@ -55,13 +57,34 @@ export default function ShippedProjectCard({
     return cardContent;
   }
 
-  return (
-    <Link
-      href={`/work/${slug}`}
-      prefetch={true}
-      className="block cursor-pointer no-underline group"
-    >
-      {cardContent}
-    </Link>
-  );
+  // Shipped cards link straight to the live product in a new tab.
+  if (link) {
+    return (
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block cursor-pointer no-underline group"
+      >
+        {cardContent}
+      </a>
+    );
+  }
+
+  // No link set: show the card without a link.
+  return cardContent;
+
+  // Disabled: shipped projects no longer have /work/{slug} sub pages. Cards go
+  // straight to the product instead, and getCaseStudyBySlug in lib/get-data.ts
+  // no longer looks up shippedProjects. To restore, re-enable that lookup, the
+  // Link import above, and this branch.
+  // return (
+  //   <Link
+  //     href={`/work/${slug}`}
+  //     prefetch={true}
+  //     className="block cursor-pointer no-underline group"
+  //   >
+  //     {cardContent}
+  //   </Link>
+  // );
 }

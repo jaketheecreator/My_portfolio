@@ -1,4 +1,5 @@
 import ExternalLinkIcon from './ExternalLinkIcon';
+import EmailMenu from './EmailMenu';
 
 interface ContactLink {
   name: string;
@@ -63,7 +64,19 @@ export default function Footer({ email, contactLinks }: FooterProps) {
   return (
     <footer className="mt-24 mb-16">
       <div className="space-y-4">
-        {defaultLinks.map((link, index) => (
+        {defaultLinks.map((link, index) => link.icon === 'email' ? (
+          <EmailMenu
+            key={index}
+            email={link.url.replace(/^mailto:/, '')}
+            placement="up"
+            className="w-full flex items-center gap-3 text-base text-zinc-400 font-light hover:text-white transition-colors group cursor-pointer"
+          >
+            <IconComponent type={link.icon} />
+            <span>{link.name}</span>
+            <span className="flex-1 text-right">{link.value}</span>
+            <ExternalLinkIcon className="w-3 h-3" />
+          </EmailMenu>
+        ) : (
           <a
             key={index}
             href={link.url}

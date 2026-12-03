@@ -1,4 +1,5 @@
 import type React from 'react';
+import EmailMenu from './EmailMenu';
 interface HeaderProps {
   name: string;
   bio: string;
@@ -37,6 +38,23 @@ export default function Header({ name, bio, email, onAiModeToggle }: HeaderProps
           // Extract email from mailto: links for title attribute (only for mailto links)
           const isMailto = href.startsWith('mailto:');
           const titleProps = isMailto ? { title: href.replace('mailto:', '') } : {};
+
+          if (isMailto) {
+            // Single source: the address from contactLinks (passed in as `email`).
+            const address = email || href.replace('mailto:', '');
+            parts.push(
+              <EmailMenu
+                key={`bold-email-${key++}`}
+                email={address}
+                title={address}
+                className="text-white hover:text-zinc-300 transition-colors font-medium border-b border-dotted border-white/30 hover:border-white/50 cursor-pointer"
+              >
+                {linkText}
+              </EmailMenu>
+            );
+            lastIndex = regex.lastIndex;
+            continue;
+          }
           
           parts.push(
             <a
@@ -68,6 +86,22 @@ export default function Header({ name, bio, email, onAiModeToggle }: HeaderProps
           // Extract email from mailto: links for title attribute (only for mailto links)
           const isMailto = href.startsWith('mailto:');
           const titleProps = isMailto ? { title: href.replace('mailto:', '') } : {};
+
+          if (isMailto) {
+            const address = email || href.replace('mailto:', '');
+            parts.push(
+              <EmailMenu
+                key={`email-${key++}`}
+                email={address}
+                title={address}
+                className="text-white hover:text-zinc-300 transition-colors border-b border-dotted border-white/30 hover:border-white/50 cursor-pointer"
+              >
+                {linkText}
+              </EmailMenu>
+            );
+            lastIndex = regex.lastIndex;
+            continue;
+          }
           
           parts.push(
             <a

@@ -76,11 +76,15 @@ export async function getCaseStudyBySlug(slug: string): Promise<{ caseStudy: Cas
     return { caseStudy: study, data: projectsData as PortfolioData };
   }
 
-  const shipped = projectsData.shippedProjects?.find(sp => sp.slug === slug);
-
-  if (shipped) {
-    return { caseStudy: shipped, data: projectsData as PortfolioData };
-  }
+  // Disabled: shipped project sub pages (/work/burnrate, /work/mission-control)
+  // are turned off, so those URLs return 404 and the cards link straight to the
+  // live products. To restore, uncomment the lookup below and re-enable the
+  // /work/{slug} branch in components/ShippedProjectCard.tsx.
+  // const shipped = projectsData.shippedProjects?.find(sp => sp.slug === slug);
+  //
+  // if (shipped) {
+  //   return { caseStudy: shipped, data: projectsData as PortfolioData };
+  // }
 
   return null;
 }

@@ -52,13 +52,17 @@ async function generatePortfolioContext(): Promise<string> {
     return `- ${project.title}: ${project.summary}\n  Link: ${link}`;
   }).join('\n');
 
-  // Format shipped projects
-  const shippedProjectsText = shippedProjects && shippedProjects.length > 0
-    ? shippedProjects.map((project) => {
-        const status = project.comingSoon ? 'Coming soon' : 'Live';
-        return `- ${project.title}: ${project.summary}\n  Status: ${status}`;
-      }).join('\n')
-    : '';
+  // Format shipped products (live entries only; hiddenProjects is intentionally not read)
+  const shippedProjectsText = (shippedProjects ?? [])
+    .filter((project) => !project.comingSoon)
+    .map((project) => {
+      let line = `- ${project.title}: ${project.summary}\n  Link: ${project.link}`;
+      if (project.slug === 'mission-control') {
+        line += '\n  Amana is currently designing and building it. It brings forms, contacts, email campaigns and outbound together, with agents that draft the work and ask before anything is sent.';
+      }
+      return line;
+    })
+    .join('\n');
 
   // Format experiences with dates
   const experiencesText = experiences && experiences.length > 0
@@ -80,8 +84,8 @@ Bio: ${cleanBio}
 Projects:
 ${projectsText}
 
-Shipped Projects:
-${shippedProjectsText || 'No shipped projects available.'}
+Shipped products:
+${shippedProjectsText || 'No shipped products available.'}
 
 Work Experience:
 ${experiencesText || 'No detailed work history available.'}`;
@@ -122,7 +126,7 @@ export async function POST(req: Request) {
 
 ${portfolioContext}
 
-Be professional, concise, and highlight his work on Salypay and Gist. You can answer questions about specific years, companies, roles, and dates based on the work experience provided. If asked about something not in the context, politely say you only know about Amana's professional portfolio.`,
+Be professional, concise, and highlight his current work on Mission Control, and his work on Salypay and Gist. You can answer questions about specific years, companies, roles, and dates based on the work experience provided. If asked about something not in the context, politely say you only know about Amana's professional portfolio. Only use facts from the context. If asked for details about a project that aren't in the context, say you don't have them.`,
       messages,
     });
 

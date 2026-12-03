@@ -8,6 +8,7 @@ import Footer from '@/components/Footer';
 import Experience from '@/components/Experience';
 import SoftwareTools from '@/components/SoftwareTools';
 import ChatInterface from '@/components/ChatInterface';
+import BottomFade from '@/components/BottomFade';
 import type { Metadata, CaseStudy, ShippedProject, Tool, Experience as ExperienceType, ContactLink } from '@/lib/get-data';
 
 interface HomeClientProps {
@@ -29,6 +30,10 @@ export default function HomeClient({
 }: HomeClientProps) {
   const [isAiMode, setIsAiMode] = useState(false);
 
+  // Single source for the email address: the Email entry in contactLinks.
+  const contactEmail =
+    contactLinks?.find((link) => link.icon === 'email')?.url.replace(/^mailto:/, '') ?? metadata.email;
+
   const handleAiModeToggle = () => {
     setIsAiMode(!isAiMode);
   };
@@ -38,21 +43,21 @@ export default function HomeClient({
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-6 py-24">
-      <div className="animate-fade-in-up">
+    <div className="max-w-2xl mx-auto px-6 py-24 md:pt-[clamp(2rem,calc(50vh-354px),6rem)]">
+      <div className="animate-fade-in-up md:[&_header_p]:mb-4">
         <Header
           name={metadata.name}
           bio={metadata.bio}
-          email={metadata.email}
+          email={contactEmail}
           onAiModeToggle={handleAiModeToggle}
         />
       </div>
 
       {/* WORK Section */}
-      <section className="mt-24 mb-16 animate-fade-in-up animate-delay-200">
+      <section className="mt-24 md:mt-[clamp(2rem,calc(50vh-354px),6rem)] mb-16 animate-fade-in-up animate-delay-200">
         <h2 className="text-sm font-light text-zinc-400 mb-2 uppercase tracking-wider" style={{ fontFamily: 'monospace' }}>WORK</h2>
         <p className="text-base text-zinc-400 font-light mb-12">
-          Below are some select projects, full walkthroughs on request.
+          Below are some select projects.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {caseStudies.slice(0, 4).map((study, index) => (
@@ -72,7 +77,7 @@ export default function HomeClient({
         <section className="mt-24 mb-16 animate-fade-in-up animate-delay-300">
           <h2 className="text-sm font-light text-zinc-400 mb-2 uppercase tracking-wider" style={{ fontFamily: 'monospace' }}>Stuff I've shipped</h2>
           <p className="text-base text-zinc-400 font-light mb-12">
-            Three tools I designed, then brought to life with AI.
+            Two tools I designed, then brought to life.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {shippedProjects.map((project, index) => (
@@ -97,8 +102,10 @@ export default function HomeClient({
       )}
 
       <div className="animate-fade-in-up animate-delay-500">
-        <Footer email={metadata.email} contactLinks={contactLinks} />
+        <Footer email={contactEmail} contactLinks={contactLinks} />
       </div>
+
+      <BottomFade />
     </div>
   );
 }
